@@ -201,6 +201,9 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:30px 0 60px;colo
   .sheet{padding:18px}
   .sheet .x{right:26px;top:26px}
 }
+.pvbar{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#b54a3a;color:#fff;text-align:center;padding:11px 16px;font-size:14px;letter-spacing:.04em}
+body.pv .toast{bottom:70px}
+body.pv .totop{bottom:62px}
 </style>
 </head>
 <body>
@@ -542,11 +545,23 @@ function useData(d){
   DATA = { ...DEFAULT_DATA, ...d, settings:{ ...DEFAULT_DATA.settings, ...d.settings } };
   renderAll();
 }
-try { const c = JSON.parse(localStorage.getItem("ys01-data")); if (c && CONFIG.API_URL) useData(c); else renderAll(); } catch(e){ renderAll(); }
-if (CONFIG.API_URL){
-  fetch(CONFIG.API_URL + "?api=1").then(r => r.json()).then(d => {
-    useData(d); try { localStorage.setItem("ys01-data", JSON.stringify(d)); } catch(e){}
-  }).catch(err => console.warn("讀取後台資料失敗，使用預設內容", err));
+const PREVIEW = new URLSearchParams(location.search).get("preview");
+if (PREVIEW && CONFIG.API_URL){
+  document.body.classList.add("pv");
+  document.body.insertAdjacentHTML("beforeend", '<div class="pvbar" id="pvbar">預覽載入中…</div>');
+  const nm = document.createElement("meta"); nm.name = "robots"; nm.content = "noindex"; document.head.appendChild(nm);
+  renderAll();
+  fetch(CONFIG.API_URL + "?api=1&preview=" + encodeURIComponent(PREVIEW)).then(r => r.json()).then(d => {
+    if (d.error) throw new Error(d.error);
+    useData(d); $("#pvbar").textContent = "預覽模式・這是尚未發布的草稿，回後台按「發布上線」才會公開";
+  }).catch(() => { $("#pvbar").textContent = "預覽連結無效，請從後台重新打開預覽"; });
+} else {
+  try { const c = JSON.parse(localStorage.getItem("ys01-data")); if (c && CONFIG.API_URL) useData(c); else renderAll(); } catch(e){ renderAll(); }
+  if (CONFIG.API_URL){
+    fetch(CONFIG.API_URL + "?api=1").then(r => r.json()).then(d => {
+      useData(d); try { localStorage.setItem("ys01-data", JSON.stringify(d)); } catch(e){}
+    }).catch(err => console.warn("讀取後台資料失敗，使用預設內容", err));
+  }
 }
 </script>
 </body>
