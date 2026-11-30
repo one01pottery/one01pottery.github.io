@@ -48,10 +48,13 @@ button{font:inherit;cursor:pointer;color:inherit}
 
 /* Header */
 header{position:sticky;top:0;z-index:40;background:rgba(244,240,234,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.hd{display:flex;align-items:center;gap:14px;height:78px}
-.logo{width:50px;height:50px;border-radius:50%;background:var(--brick);color:#f4f0ea;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;text-decoration:none}
+.hd{display:flex;align-items:center;gap:14px;min-height:78px;padding-top:10px;padding-bottom:10px}
+.logo{width:var(--logo,50px);height:var(--logo,50px);overflow:hidden;border-radius:50%;background:var(--brick);color:#f4f0ea;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;text-decoration:none}
 .logo svg{width:18px;height:18px}
 .logo small{font-size:8px;line-height:1;margin-top:3px;letter-spacing:.02em}
+.logo img{width:100%;height:100%;object-fit:cover}
+.logo.free{background:none;border-radius:0;width:auto;max-width:60vw}
+.logo.free img{width:auto;height:100%;object-fit:contain}
 .brand{flex:1;min-width:0;text-decoration:none}
 .brand b{display:block;font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.2;letter-spacing:.04em}
 .brand span{display:block;font-size:13px;color:var(--muted);letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -59,7 +62,7 @@ header{position:sticky;top:0;z-index:40;background:rgba(244,240,234,.94);backdro
 .menu-btn i{font-style:normal;font-size:26px;font-weight:300;line-height:1;transition:transform .25s}
 .menu-btn[aria-expanded=true]{color:var(--brick)}
 .menu-btn[aria-expanded=true] i{transform:rotate(45deg)}
-nav.menu{position:absolute;right:22px;top:72px;width:min(330px,calc(100% - 44px));background:var(--paper);border:1px solid var(--line);box-shadow:0 14px 40px rgba(43,38,34,.14);opacity:0;visibility:hidden;transform:translateY(-6px);transition:.2s}
+nav.menu{position:absolute;right:22px;top:calc(100% - 6px);width:min(330px,calc(100% - 44px));background:var(--paper);border:1px solid var(--line);box-shadow:0 14px 40px rgba(43,38,34,.14);opacity:0;visibility:hidden;transform:translateY(-6px);transition:.2s}
 nav.menu.open{opacity:1;visibility:visible;transform:none}
 nav.menu a{display:flex;align-items:center;gap:16px;padding:17px 22px;text-decoration:none;border-bottom:1px solid var(--line);font-size:16px}
 nav.menu a:last-child{border-bottom:0}
@@ -332,6 +335,7 @@ const CONFIG = {
 const DEFAULT_DATA = {
   settings:{
     brand:"原生・01", tagline:"海玻璃 x 手捏陶",
+    logoImage:"", logoShape:"圓形", logoSize:"50", logoText:"顯示",
     heroEyebrow:"RAW TEXTURE ・ HAND-BUILT CERAMICS",
     heroTitle:"溫潤手捏的岩石溫度，\n陪你度過日常片刻。",
     heroText:"不規則的泥土曲線與熔融海玻璃，保留每一道指尖留下的原始痕跡。",
@@ -403,6 +407,11 @@ function renderSettings(){
   });
   const hi = S("heroImage"), art = $("#heroArt");
   if (hi){ art.classList.add("photo"); art.innerHTML = ""; art.style.backgroundImage = `url("${hi}")`; }
+  const logo = $(".logo"), li = S("logoImage"), ls = Number(S("logoSize")) || 50;
+  document.documentElement.style.setProperty("--logo", Math.min(140, Math.max(30, ls)) + "px");
+  logo.classList.toggle("free", !!li && S("logoShape") === "原始形狀");
+  if (li){ logo.innerHTML = `<img src="${esc(li)}" alt="${esc(S("brand"))} logo">`; $("link[rel=icon]").href = li; }
+  document.querySelectorAll(".brand b, .brand span").forEach(el => el.style.display = S("logoText") === "隱藏" ? "none" : "");
   $("#igName").textContent = "@" + igHandle();
   $("#igLink").href = "https://www.instagram.com/" + igHandle() + "/";
   const th = S("threadsUrl"); $("#threadsLink").href = th || "#"; $("#threadsBox").style.display = th ? "" : "none";
