@@ -188,7 +188,9 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:30px 0 60px;colo
 
 .totop{position:fixed;right:18px;bottom:22px;z-index:20;width:52px;height:52px;background:var(--paper);border:1px solid var(--line);box-shadow:0 6px 18px rgba(43,38,34,.1);font-size:22px;opacity:0;visibility:hidden;transition:.2s}
 .totop.show{opacity:1;visibility:visible}
-.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:80;background:var(--dark);color:#fff;padding:13px 18px;font-size:14px;display:flex;gap:14px;align-items:center;opacity:0;visibility:hidden;transition:.25s;max-width:calc(100% - 36px)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:80;background:var(--dark);color:#fff;padding:14px 18px;font-size:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;opacity:0;visibility:hidden;transition:.25s;width:max-content;max-width:min(360px,calc(100% - 36px))}
+.toast .tl{display:flex;gap:18px;flex-wrap:wrap}
+.btn.line{background:#06C755;border-color:#06C755;color:#fff}
 .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .toast a{color:#f1c7b9;white-space:nowrap}
 
@@ -304,6 +306,12 @@ body.pv .totop{bottom:62px}
             <button class="btn light" style="flex:0 0 auto;width:auto;padding:15px 26px" id="copyIg">複製帳號</button>
           </div>
         </div>
+        <div class="box" id="lineBox">
+          <div class="top"><span class="lbl">LINE 官方帳號</span><span>一對一聊聊</span></div>
+          <h3><span data-s="brand">原生・01</span></h3>
+          <p>作品訂購、課程報名表單與客製詢問，也可以透過 LINE 聯絡。</p>
+          <a class="btn line" id="lineLink" href="#" target="_blank" rel="noopener">加入 LINE 好友 ↗</a>
+        </div>
         <div class="box" id="threadsBox">
           <div class="top"><span class="lbl">THREADS</span><span>工作室碎念與日常</span></div>
           <h3><span data-s="brand">原生・01</span> 創作日常</h3>
@@ -312,7 +320,7 @@ body.pv .totop{bottom:62px}
         </div>
         <div class="box wide">
           <h3 style="margin-top:0">客製化 / 商業合作 / 課程詢問</h3>
-          <p>選擇想詢問的項目，一鍵複製範本後即可貼上 IG 私訊傳送：</p>
+          <p>選擇想詢問的項目，一鍵複製範本後即可貼到 IG 或 LINE 私訊傳送：</p>
           <div class="chips sq" id="tplChips" style="margin:18px 0 0"></div>
           <div class="tpl" id="tplBox"></div>
           <button class="btn fill" id="tplCopy">一鍵複製詢問範本</button>
@@ -346,7 +354,7 @@ const DEFAULT_DATA = {
     courseIntro:"零基礎友善、不使用拉坯機，純粹用雙手感受陶土的溫度與海玻璃的結合。小班制從容創作，把日常片刻捏進器皿裡。",
     aboutQuote:"從陶土最原始的狀態出發，「01」代表每一件作品都是獨一無二的第一號。",
     aboutText:"我們不追求機器般的工整對稱，而是刻意留下雙手捏塑時的凹凸起伏、粗獷岩石質感，讓器物保有呼吸的空間與手作溫度。\n\n在窯火的高溫淬鍊中，將撿拾的海玻璃與礦物釉色燒進器皿之中——海玻璃熔融後宛如深海波光，濃稠白泥漿則化作溫潤糖霜。每一件「原生・01」都無法被完全複製，靜靜陪伴你的日常餐桌與書桌角落。",
-    igHandle:"yuansheng.01", threadsUrl:"https://www.threads.net/@yuansheng.01",
+    igHandle:"yuansheng.01", threadsUrl:"https://www.threads.net/@yuansheng.01", lineUrl:"https://lin.ee/oGpBPaE", courseBtnText:"私訊索取表單",
     shopUrl:"https://myship.7-11.com.tw/general/detail/GM2609116244006", deliveryNote:"此作品尺寸較大或較易碎，無法使用超商取貨，僅提供宅配。請私訊告知收件地址，我們會回覆含運費用。"
   },
   products:[
@@ -390,15 +398,15 @@ const igDM = () => "https://ig.me/m/" + igHandle();
 
 const PH = '<div class="ph"><svg viewBox="0 0 100 80" fill="none"><ellipse cx="50" cy="56" rx="38" ry="10" fill="#d8cdbf"/><ellipse cx="50" cy="52" rx="38" ry="10" fill="#f6f2ec" stroke="#c9bcac"/><path d="M24 50q13 6 26-1 13 7 26 1" stroke="#cfc3b5"/></svg></div>';
 
-function toast(msg, link){
-  const t = $("#toast");
-  t.innerHTML = esc(msg) + (link ? ` <a href="${link}" target="_blank" rel="noopener">打開 IG 私訊 ↗</a>` : "");
+function toast(msg, links){
+  const t = $("#toast"), line = S("lineUrl");
+  t.innerHTML = `<span>${esc(msg)}</span>` + (links ? `<span class="tl"><a href="${igDM()}" target="_blank" rel="noopener">IG 私訊 ↗</a>${line ? `<a href="${esc(line)}" target="_blank" rel="noopener">LINE ↗</a>` : ""}</span>` : "");
   t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 4200);
 }
 async function copy(text, msg = "已複製！"){
   try { await navigator.clipboard.writeText(text); }
   catch(e){ const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
-  toast(msg + " 貼到 IG 私訊即可", igDM());
+  toast(msg + "貼到 IG 或 LINE 私訊即可", true);
 }
 
 /* ========= 渲染 ========= */
@@ -418,6 +426,7 @@ function renderSettings(){
   $("#igName").textContent = "@" + igHandle();
   $("#igLink").href = "https://www.instagram.com/" + igHandle() + "/";
   const th = S("threadsUrl"); $("#threadsLink").href = th || "#"; $("#threadsBox").style.display = th ? "" : "none";
+  const ln = S("lineUrl"); $("#lineLink").href = ln || "#"; $("#lineBox").style.display = ln ? "" : "none";
   $("#copy").textContent = "© " + new Date().getFullYear() + " " + S("brand");
 }
 
@@ -492,7 +501,7 @@ function renderCourses(){
       <h3>${esc(c.name)}</h3>
       <p>${esc(c.desc)}</p>
       ${c.price ? `<div class="fee">費用：${esc(/^\d+$/.test(String(c.price)) ? money(c.price) : c.price)}</div>` : ""}
-      <button class="btn ${i % 2 ? "fill" : ""}" data-course="${esc(c.name)}">私訊預約課程檔期（一鍵複製範本）</button>
+      <button class="btn ${i % 2 ? "fill" : ""}" data-course="${esc(c.name)}">${esc(S("courseBtnText"))}</button>
     </div>`).join("");
 }
 
@@ -523,9 +532,9 @@ document.addEventListener("click", e => {
   const f = e.target.closest("[data-f]"); if (f){ filter = f.dataset.f; renderProducts(); return; }
   const card = e.target.closest(".card"); if (card){ openProduct(card.dataset.id); return; }
   const ask = e.target.closest("[data-ask]");
-  if (ask){ const p = DATA.products.find(x => String(x.id) === ask.dataset.pid); copy(askText(ask.dataset.ask, p), "已複製詢問內容！"); return; }
+  if (ask){ const p = DATA.products.find(x => String(x.id) === ask.dataset.pid); copy(askText(ask.dataset.ask, p), "已複製！"); return; }
   const c = e.target.closest("[data-course]");
-  if (c){ copy(`你好，${S("brand")}！我想詢問【課程報名】：\n・課程：${c.dataset.course}\n・希望的日期與時段：\n・人數：`, "已複製課程詢問！"); return; }
+  if (c){ copy(`你好，${S("brand")}！我想索取課程報名表單：\n・課程：${c.dataset.course}`, "已複製！"); return; }
   const t = e.target.closest("[data-t]"); if (t){ tplKey = t.dataset.t; renderTpl(); return; }
   if (e.target.closest(".x") || e.target.id === "modal") closeModal();
 });
@@ -533,7 +542,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape"){ closeModal(); setMenu(false); }
   if (e.key === "Enter" && e.target.classList.contains("card")) openProduct(e.target.dataset.id);
 });
-$("#tplCopy").onclick = () => copy(tplText(), "已複製範本！");
+$("#tplCopy").onclick = () => copy(tplText(), "已複製！");
 $("#copyIg").onclick = () => copy("@" + igHandle(), "已複製帳號！");
 const totop = $("#totop");
 addEventListener("scroll", () => totop.classList.toggle("show", scrollY > 500), {passive:true});
