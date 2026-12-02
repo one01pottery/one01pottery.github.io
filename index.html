@@ -264,7 +264,7 @@ body.pv .totop{bottom:62px}
 
   <section class="sec" id="markets">
     <div class="wrap">
-      <div class="kicker"><em>02</em><span class="ln"></span><em>MARKETS &amp; STOCKISTS</em></div>
+      <div class="kicker"><em>02</em><span class="ln"></span><em>EVENT INFORMATION</em></div>
       <h2>市集.活動參與</h2>
       <div class="list" id="marketList"></div>
     </div>
@@ -317,13 +317,6 @@ body.pv .totop{bottom:62px}
           <h3><span data-s="brand">原生・01</span> 創作日常</h3>
           <p>開窯瞬間的驚喜與失敗紀錄、海邊撿玻璃與手作生活片段。</p>
           <a class="btn light" id="threadsLink" href="#" target="_blank" rel="noopener">追蹤 Threads 創作日常 ↗</a>
-        </div>
-        <div class="box wide">
-          <h3 style="margin-top:0">客製化 / 商業合作 / 課程詢問</h3>
-          <p>選擇想詢問的項目，一鍵複製範本後即可貼到 IG 或 LINE 私訊傳送：</p>
-          <div class="chips sq" id="tplChips" style="margin:18px 0 0"></div>
-          <div class="tpl" id="tplBox"></div>
-          <button class="btn fill" id="tplCopy">一鍵複製詢問範本</button>
         </div>
       </div>
     </div>
@@ -471,7 +464,7 @@ function openProduct(id){
     <p class="desc">${esc(p.desc)}</p>
     <div class="spec">${p.size ? `<b>參考尺寸：</b>${esc(p.size)}<br>` : ""}<b>手作提醒：</b>純手工捏製與窯變釉色，每件尺寸與紋理皆略有自然差異。</div>
     ${homeOnly ? `<div class="notice"><b>僅限宅配：</b>${esc(S("deliveryNote"))}</div>` : ""}
-    <div class="row" style="margin-top:20px">${primary}<button class="btn" data-ask="作品預留" data-pid="${esc(p.id)}" style="flex:0 0 auto;width:auto;padding:15px 22px">複製預留詢問</button></div>`;
+    <div class="row" style="margin-top:20px">${primary}${homeOnly ? "" : `<button class="btn" data-ask="作品預留" data-pid="${esc(p.id)}" style="flex:0 0 auto;width:auto;padding:15px 22px">歡迎私訊詢問</button>`}</div>`;
   $("#modal").classList.add("open"); document.body.style.overflow = "hidden";
 }
 function closeModal(){ $("#modal").classList.remove("open"); document.body.style.overflow = ""; }
@@ -516,7 +509,7 @@ function renderTpl(){
 }
 const tplText = () => `你好，${S("brand")}！我想詢問【${tplKey}】：\n` + TEMPLATES[tplKey].map(l => "・" + l).join("\n");
 
-function renderAll(){ renderSettings(); renderProducts(); renderMarkets(); renderCourses(); renderValues(); renderTpl(); }
+function renderAll(){ renderSettings(); renderProducts(); renderMarkets(); renderCourses(); renderValues(); }
 
 /* ========= 事件 ========= */
 const menuBtn = $("#menuBtn");
@@ -542,7 +535,6 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape"){ closeModal(); setMenu(false); }
   if (e.key === "Enter" && e.target.classList.contains("card")) openProduct(e.target.dataset.id);
 });
-$("#tplCopy").onclick = () => copy(tplText(), "已複製！");
 $("#copyIg").onclick = () => copy("@" + igHandle(), "已複製帳號！");
 const totop = $("#totop");
 addEventListener("scroll", () => totop.classList.toggle("show", scrollY > 500), {passive:true});
