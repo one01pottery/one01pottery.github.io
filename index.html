@@ -194,6 +194,11 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:30px 0 60px;colo
 .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .toast a{color:#f1c7b9;white-space:nowrap}
 
+@media (min-width:900px){
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:64px;min-height:0;padding-top:72px;padding-bottom:72px}
+  .hero-text{grid-column:1;grid-row:1}
+  .hero-art,.hero-art.photo{position:relative;right:auto;top:auto;grid-column:2;grid-row:1;width:100%;max-width:420px;justify-self:end;opacity:1}
+}
 @media (max-width:560px){
   .hero-art{width:62%;right:-4%;top:4%;opacity:.7}
   .hero-art.photo{opacity:.9;width:70%;right:-6%}
@@ -245,10 +250,12 @@ body.pv .totop{bottom:62px}
           <ellipse cx="150" cy="352" rx="96" ry="14" stroke="#d9cfc3" stroke-width="2"/>
         </svg>
       </div>
-      <div class="eyebrow" data-s="heroEyebrow">RAW TEXTURE ・ HAND-BUILT CERAMICS</div>
-      <h1 data-s="heroTitle">溫潤手捏的岩石溫度，
-陪你度過日常片刻。</h1>
-      <p data-s="heroText">不規則的泥土曲線與熔融海玻璃，保留每一道指尖留下的原始痕跡。</p>
+      <div class="hero-text">
+        <div class="eyebrow" data-s="heroEyebrow">RAW TEXTURE ・ HAND-BUILT CERAMICS</div>
+        <h1 data-s="heroTitle">溫潤手捏的岩石溫度，
+  陪你度過日常片刻。</h1>
+        <p data-s="heroText">不規則的泥土曲線與熔融海玻璃，保留每一道指尖留下的原始痕跡。</p>
+      </div>
     </div>
   </section>
 
